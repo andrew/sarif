@@ -56,6 +56,29 @@ class TestSarif < Minitest::Test
     assert_empty errors, "Schema validation failed: #{errors.map { |e| e["error"] }.join(", ")}"
   end
 
+  def test_run_with_empty_results_array_is_preserved
+    run = Sarif::Run.new(
+      tool: Sarif::Tool.new(driver: Sarif::ToolComponent.new(name: "test-tool")),
+      results: []
+    )
+
+    h = run.to_h
+    assert h.key?("results"), "results key must be present when explicitly set to []"
+    assert_equal [], h["results"]
+
+    log = Sarif::Log.new(version: "2.1.0", runs: [run])
+    errors = schema.validate(log.to_h).to_a
+    assert_empty errors, "Schema validation failed: #{errors.map { |e| e["error"] }.join(", ")}"
+  end
+
+  def test_run_without_results_omits_key
+    run = Sarif::Run.new(
+      tool: Sarif::Tool.new(driver: Sarif::ToolComponent.new(name: "test-tool"))
+    )
+
+    refute run.to_h.key?("results")
+  end
+
   def test_sarif_log_with_result
     log = Sarif::Log.new(
       version: "2.1.0",

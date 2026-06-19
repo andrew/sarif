@@ -47,7 +47,7 @@ module Sarif
       h["artifacts"] = @artifacts&.map(&:to_h) if @artifacts&.any?
       h["logicalLocations"] = @logical_locations&.map(&:to_h) if @logical_locations&.any?
       h["graphs"] = @graphs&.map(&:to_h) if @graphs&.any?
-      h["results"] = @results&.map(&:to_h) if @results&.any?
+      h["results"] = @results.map(&:to_h) unless @results.nil?
       h["automationDetails"] = @automation_details&.to_h unless @automation_details.nil?
       h["runAggregates"] = @run_aggregates&.map(&:to_h) if @run_aggregates&.any?
       h["baselineGuid"] = @baseline_guid unless @baseline_guid.nil?
